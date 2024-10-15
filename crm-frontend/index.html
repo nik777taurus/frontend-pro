@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM</title>
+  <link rel="stylesheet" href="css/normalize.css">
+  <link rel="stylesheet" href="css/choices.min.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script defer src="js/choices.min.js"></script>
+  <script defer src="js/popper.min.js"></script>
+  <script defer src="js/tippy-bundle.umd.min.js"></script>
+</head>
+
+<body>
+  <header class="header">
+    <div class="container header__container flex">
+      <img class="header__logo" src="img/logo.svg" alt="Логотип">
+      <input type="text" id="header-inp" class="header__inp" placeholder="Введите запрос">
+    </div>
+  </header>
+
+  <section class="clients">
+    <div class="container clients__container">
+      <h1 class="clients__title">Клиенты</h1>
+      <table class="clients__table">
+        <thead>
+          <tr>
+            <th class="clients__th clients__th_id">ID</th>
+            <th class="clients__th clients__th_fio">Фамилия Имя Отчество</th>
+            <th class="clients__th clients__th_create-time">Дата и время создания</th>
+            <th class="clients__th clients__th_change-time">Последние изменения</th>
+            <th class="clients__th clients__th_contacts">Контакты</th>
+            <th class="clients__th clients__th_actions">Действия</th>
+          </tr>
+        </thead>
+        <tbody id="clients-tbody" class="clients__tbody"></tbody>
+      </table>
+      <button id="clients-btn" class="clients__btn btn-reset">Добавить клиента</button>
+    </div>
+  </section>
+
+  <div class="modal">
+    <div class="container modal__container">
+      <h2 class="modal__title modal__add-title">Новый клиент</h2>
+      <h2 class="modal__title modal__modify-title">Изменить данные</h2>
+      <h2 class="modal__title modal__delete-title">Удалить клиента</h2>
+      <p class="modal__delete-descr">Вы действительно хотите удалить данного клиента?</p>
+      <form action="#" id="add-form">
+        <div class="modal__input-wrap">
+          <div class="modal__inp-container">
+            <label for="modal-surname-inp" class="modal__inp-placeholder">
+              Фамилия<span class="star">*</span>
+            </label>
+            <input type="text" id="modal-surname-inp" class="modal__inp">
+          </div>
+          <div class="modal__inp-container">
+            <label for="modal-name-inp" class="modal__inp-placeholder">
+              Имя<span class="star">*</span>
+            </label>
+            <input type="text" id="modal-name-inp" class="modal__inp">
+          </div>
+          <div class="modal__inp-container">
+            <label for="modal-lastname-inp" class="modal__inp-placeholder">
+              Отчество
+            </label>
+            <input type="text" id="modal-lastname-inp" class="modal__inp">
+          </div>
+        </div>
+        <div class="modal__contacts-wrap">
+          <ul class="modal__contacts-list list-reset"></ul>
+          <button class="modal__contacts-btn btn-reset">Добавить контакт</button>
+        </div>
+        <button type="submit" class="modal__btn modal__save-btn btn-reset">Сохранить</button>
+      </form>
+      <button class="modal__btn modal__delete-btn btn-reset">Удалить</button>
+      <button id="cancel-btn" class="modal__cancel-btn btn-reset">Отмена</button>
+      <button id="close-btn" class="modal__close-btn btn-reset"></button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
