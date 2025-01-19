@@ -28,12 +28,43 @@
       <table class="clients__table">
         <thead>
           <tr>
-            <th class="clients__th clients__th_id">ID</th>
-            <th class="clients__th clients__th_fio">Фамилия Имя Отчество</th>
-            <th class="clients__th clients__th_create-time">Дата и время создания</th>
-            <th class="clients__th clients__th_change-time">Последние изменения</th>
-            <th class="clients__th clients__th_contacts">Контакты</th>
-            <th class="clients__th clients__th_actions">Действия</th>
+            <th class="clients__th clients__th_id">
+              <h2 class="clients__th-title clients__th-title_sort">
+                ID
+                <button class="clients__sort-btn btn-reset turned" autofocus></button>
+              </h2>
+            </th>
+            <th class="clients__th clients__th_fio">
+              <h2 class="clients__th-title clients__th-title_sort">
+              Фамилия Имя Отчество
+              <button class="clients__sort-btn btn-reset"></button>
+              <p class="clients__th-descr">
+                А-Я
+              </p>
+              </h2>
+            </th>
+            <th class="clients__th clients__th_create-time">
+              <h2 class="clients__th-title clients__th-title_sort">
+                Дата и время создания
+                <button class="clients__sort-btn btn-reset"></button>
+              </h2>
+            </th>
+            <th class="clients__th clients__th_change-time">
+              <h2 class="clients__th-title clients__th-title_sort">
+                Последние изменения
+                <button class="clients__sort-btn btn-reset"></button>
+              </h2>
+            </th>
+            <th class="clients__th clients__th_contacts">
+              <h2 class="clients__th-title">
+                Контакты
+              </h2>
+            </th>
+            <th class="clients__th clients__th_actions">
+              <h2 class="clients__th-title">
+                Действия
+              </h2>
+            </th>
           </tr>
         </thead>
         <tbody id="clients-tbody" class="clients__tbody"></tbody>
@@ -44,9 +75,9 @@
 
   <div class="modal">
     <div class="container modal__container">
-      <h2 class="modal__title modal__add-title">Новый клиент</h2>
-      <h2 class="modal__title modal__modify-title">Изменить данные</h2>
-      <h2 class="modal__title modal__delete-title">Удалить клиента</h2>
+      <h3 class="modal__title modal__add-title">Новый клиент</h3>
+      <h3 class="modal__title modal__modify-title">Изменить данные</h3>
+      <h3 class="modal__title modal__delete-title">Удалить клиента</h3>
       <p class="modal__delete-descr">Вы действительно хотите удалить данного клиента?</p>
       <form action="#" id="add-form">
         <div class="modal__input-wrap">
@@ -76,6 +107,7 @@
         <button type="submit" class="modal__btn modal__save-btn btn-reset">Сохранить</button>
       </form>
       <button class="modal__btn modal__delete-btn btn-reset">Удалить</button>
+      <button class="modal__delete-client-btn btn-reset">Удалить клиента</button>
       <button id="cancel-btn" class="modal__cancel-btn btn-reset">Отмена</button>
       <button id="close-btn" class="modal__close-btn btn-reset"></button>
     </div>

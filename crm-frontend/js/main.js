@@ -2,9 +2,18 @@
 
 const SERVER_URL = 'http://localhost:3000';
 
+// Идентификаторы задержки
+
+let timeoutID = null;
+
 // Флаг модального окна
 
 let modalAction = 'adding';
+
+// Флаг и направление сортировки по умолчанию
+
+let flag = 'id';
+let dir = true;
 
 // Модифицируемый объект клиента
 
@@ -88,6 +97,8 @@ if (serverData != null) {
 
 const $tBody = document.getElementById('clients-tbody');
 
+const $tTitleSorts = document.querySelectorAll('.clients__th-title_sort');
+
 const $clientAddBtn = document.getElementById('clients-btn');
 
 const $modal = document.querySelector('.modal');
@@ -96,6 +107,8 @@ const $modalContainer = document.querySelector('.modal__container');
 const $modalAddTitle = document.querySelector('.modal__add-title');
 const $modalModifyTitle = document.querySelector('.modal__modify-title');
 const $modalDeleteTitle = document.querySelector('.modal__delete-title');
+
+const $clientId = document.createElement('span');
 
 const $modalDeleteDescr = document.querySelector('.modal__delete-descr');
 
@@ -111,7 +124,7 @@ const $modalContactsBtn = document.querySelector('.modal__contacts-btn');
 
 const $modalSaveBtn = document.querySelector('.modal__save-btn');
 const $modalDeleteBtn = document.querySelector('.modal__delete-btn');
-
+const $modalDeleteClientBtn = document.querySelector('.modal__delete-client-btn');
 const $modalCancelBtn = document.getElementById('cancel-btn');
 const $modalCloseBtn = document.getElementById('close-btn');
 
@@ -158,10 +171,8 @@ function clearInps() {
 function changeContactsListStyle() {
   if (document.querySelector('.modal__contacts-item') != null) {
     $modalContactsWrap.classList.add('modal__contacts-wrap--add-contacts');
-    $modalContactsList.classList.add('modal__contacts-list--add-contacts');
   } else {
     $modalContactsWrap.classList.remove('modal__contacts-wrap--add-contacts');
-    $modalContactsList.classList.remove('modal__contacts-list--add-contacts');
   }
 }
 
@@ -187,21 +198,21 @@ function createContactInp(type, value) {
   const $selectOptionMail = document.createElement('option');
   const $selectOptionVk = document.createElement('option');
   const $selectOptionFb = document.createElement('option');
-  const $selectOptionTw = document.createElement('option');
+  const $selectOptionDefault = document.createElement('option');
 
   $selectOptionPhone.value = 'phone';
   $selectOptionAddPhone.value = 'add-phone';
   $selectOptionMail.value = 'email';
   $selectOptionVk.value = 'vk';
   $selectOptionFb.value = 'fb';
-  $selectOptionTw.value = 'tw';
+  $selectOptionDefault.value = 'default';
 
   $selectOptionPhone.textContent = 'Телефон';
   $selectOptionAddPhone.textContent = 'Доп. телефон';
   $selectOptionMail.textContent = 'Email';
   $selectOptionVk.textContent = 'VK';
   $selectOptionFb.textContent = 'Facebook';
-  $selectOptionTw.textContent = 'Twitter';
+  $selectOptionDefault.textContent = 'Другое';
 
   $modalContactsInp.placeholder = 'Введите данные контакта';
 
@@ -209,13 +220,14 @@ function createContactInp(type, value) {
   $modalContactsSelect.classList.add('modal__contacts-select');
   $modalContactsInp.classList.add('modal__contacts-inp');
   $modalContactsDeleteButton.classList.add('modal__contacts-del-btn', 'btn-reset');
+  $modalContactsDeleteButton.setAttribute('data-tippy-content', 'Удалить контакт');
 
   $modalContactsSelect.append($selectOptionPhone);
   $modalContactsSelect.append($selectOptionAddPhone);
   $modalContactsSelect.append($selectOptionMail);
   $modalContactsSelect.append($selectOptionVk);
   $modalContactsSelect.append($selectOptionFb);
-  $modalContactsSelect.append($selectOptionTw);
+  $modalContactsSelect.append($selectOptionDefault);
   $modalContactsItem.append($modalContactsSelect);
   $modalContactsItem.append($modalContactsInp);
   $modalContactsItem.append($modalContactsDeleteButton);
@@ -252,14 +264,33 @@ function createContactInp(type, value) {
 
     if (items.length === sum) {
       $modalContactsWrap.classList.remove('modal__contacts-wrap--add-contacts');
-      $modalContactsList.classList.remove('modal__contacts-list--add-contacts');
     }
+
+    checkContactsNumber();
   });
 }
 
-// Функция удаления контактов перед передачей данных на сервер
+// Функция проверки количества контактов для отображения кнопки их добавления
 
-function deleteContactsToServer(arr) {
+function checkContactsNumber() {
+  let items = document.querySelectorAll('.modal__contacts-item');
+  let notDeletedItems = deleteNonActiveContacts(items);
+
+  if (notDeletedItems.length === 0) {
+    $modalContactsList.style.marginBottom = '0';
+    $modalContactsBtn.classList.remove('none');
+  } else if (notDeletedItems.length > 0 && notDeletedItems.length < 10) {
+    $modalContactsList.style.marginBottom = '25px';
+    $modalContactsBtn.classList.remove('none');
+  } else {
+    $modalContactsList.style.marginBottom = '0';
+    $modalContactsBtn.classList.add('none');
+  }
+}
+
+// Функция удаления неактивных контактов
+
+function deleteNonActiveContacts(arr) {
   let res = [];
 
   for (let el of arr) {
@@ -289,7 +320,7 @@ function getContact(item) {
 
 async function addClientToDataBase() {
   let items = document.querySelectorAll('.modal__contacts-item');
-  let notDeletedItems = deleteContactsToServer(items);
+  let notDeletedItems = deleteNonActiveContacts(items);
   let contactsArr = [];
 
   for (let item of notDeletedItems) {
@@ -316,7 +347,7 @@ async function addClientToDataBase() {
 async function modifyClientInDateBase() {
   let modClientObj = modifyClient;
   let items = document.querySelectorAll('.modal__contacts-item');
-  let notDeletedItems = deleteContactsToServer(items);
+  let notDeletedItems = deleteNonActiveContacts(items);
   let contactsArr  = [];
 
   for (let item of notDeletedItems) {
@@ -341,10 +372,15 @@ async function modifyClientInDateBase() {
 async function addClientToForm(id) {
   let client = await serverGetClient(id);
 
+  $modalModifyTitle.classList.add('inline');
+  $addForm.style.marginTop = '32px';
+  $clientId.classList.add('modal__id');
+
   modifyClient = client;
 
   let contactsArr = client.contacts;
 
+  $clientId.textContent = `ID: ${client.id}`;
   $surnameInp.value = client.surname;
   $nameInp.value = client.name;
   $lastnameInp.value = client.lastName;
@@ -352,6 +388,8 @@ async function addClientToForm(id) {
   for (let contact of contactsArr) {
     createContactInp(contact.type, contact.value);
   }
+
+  $modalModifyTitle.after($clientId);
 }
 
 // Функция преобразования модального окна для добавления записи
@@ -366,9 +404,16 @@ function modalForAdding() {
   $modalDeleteDescr.classList.add('none');
 
   $modalSaveBtn.classList.add('block');
-  $modalDeleteBtn.classList.add('none');
   $modalSaveBtn.classList.remove('none');
+
+  $modalDeleteBtn.classList.add('none');
   $modalDeleteBtn.classList.remove('block');
+
+  $modalDeleteClientBtn.classList.add('none');
+  $modalDeleteClientBtn.classList.remove('block');
+
+  $modalCancelBtn.classList.add('block');
+  $modalCancelBtn.classList.remove('none');
 
   $addForm.classList.remove('none');
 
@@ -377,7 +422,7 @@ function modalForAdding() {
 
 // Функция преобразования модального окна для изменения записи
 
-function modalForModify() {
+function modalForModify(client, clientTr) {
   modalAction = 'modify';
 
   $modalAddTitle.classList.add('none');
@@ -387,13 +432,28 @@ function modalForModify() {
   $modalDeleteDescr.classList.add('none');
 
   $modalSaveBtn.classList.add('block');
-  $modalDeleteBtn.classList.add('none');
   $modalSaveBtn.classList.remove('none');
+
+  $modalDeleteBtn.classList.add('none');
   $modalDeleteBtn.classList.remove('block');
+
+  $modalDeleteClientBtn.classList.add('block');
+  $modalDeleteClientBtn.classList.remove('none');
+
+  $modalCancelBtn.classList.add('none');
+  $modalCancelBtn.classList.remove('block');
 
   $addForm.classList.remove('none');
 
   changeContactsListStyle();
+
+  // Событие кнопки удаления записи
+
+  $modalDeleteClientBtn.addEventListener('click', async () => {
+    await serverDeleteClient(client.id);
+    clientTr.remove();
+    modalClose();
+  });
 }
 
 // Функция преобразования модального окна для удаления записи
@@ -408,9 +468,16 @@ function modalForDelete(client, clientTr) {
   $modalDeleteDescr.classList.remove('none');
 
   $modalSaveBtn.classList.add('none');
-  $modalDeleteBtn.classList.add('block');
   $modalSaveBtn.classList.remove('block');
+
+  $modalDeleteBtn.classList.add('block');
   $modalDeleteBtn.classList.remove('none');
+
+  $modalDeleteClientBtn.classList.add('none');
+  $modalDeleteClientBtn.classList.remove('block');
+
+  $modalCancelBtn.classList.add('block');
+  $modalCancelBtn.classList.remove('none');
 
   $addForm.classList.add('none');
 
@@ -433,8 +500,11 @@ function modalOpen() {
 // Функция закрытия модального окна
 
 function modalClose() {
+  buttonUnlocking($clientAddBtn);
+  buttonUnlocking($modalSaveBtn);
   $modalContainer.classList.remove('drop-down');
   $modal.classList.remove('is-open');
+  $clientId.remove();
 }
 
 // Функция отрисовки одной записи
@@ -455,22 +525,102 @@ function createClientTr(client) {
   const $clientChangeBtn = document.createElement('button');
   const $clientDeleteBtn = document.createElement('button');
 
-  // События кнопки изменения записи
+  // Событие кнопки изменения записи
 
   $clientChangeBtn.addEventListener('click', async () => {
+    changeBtnLoading();
+    dalayChangeBtnAction();
+    dalayStopChangeBtnLoading();
+  });
+
+  // Функция действия при нажатии кнопки изменения записи
+
+  async function changeBtnAction() {
+    buttonLocking($clientAddBtn);
     removeContacts();
     await addClientToForm(client.id);
     customSelects();
-    modalForModify();
+    modalForModify(client, $clientTr);
     modalOpen();
-  });
+    tooltipDelContactButtons();
+    checkContactsNumber();
+  }
 
-  // События кнопки удаления записи
+  // Функция задержки отклика кнопки изменения записи
+
+  function dalayChangeBtnAction() {
+    timeoutID = setTimeout(changeBtnAction, 1000);
+  }
+
+  // Функция визуализации процесса отклика кнопки изменения записи
+
+  function changeBtnLoading() {
+    let clientChangeIcon = document.createElement('img');
+    clientChangeIcon.classList.add('clients__btn-icon--onload');
+    $clientChangeBtn.classList.add('clients__change-btn--onload');
+    clientChangeIcon.src = 'img/change-btn-load.svg';
+    $clientChangeBtn.append(clientChangeIcon);
+  }
+
+  // Функция окончания визуализации процесса отклика кнопки изменения записи
+
+  function stopChangeBtnLoading() {
+    let icon = $clientChangeBtn.querySelector('.clients__btn-icon--onload');
+    icon.remove();
+    $clientChangeBtn.classList.remove('clients__change-btn--onload');
+  }
+
+  // Функция задержки окончания визуализации процесса отклика кнопки изменения записи
+
+  function dalayStopChangeBtnLoading() {
+    timeoutID = setTimeout(stopChangeBtnLoading, 1000);
+  }
+
+  // Событие кнопки удаления записи
 
   $clientDeleteBtn.addEventListener('click', () => {
+    deleteBtnLoading();
+    dalayDeleteBtnAction();
+    dalayStopDeleteBtnLoading();
+  });
+
+  // Функция действия при нажатии кнопки удаления записи
+
+  function deleteBtnAction() {
+    buttonLocking($clientAddBtn);
     modalForDelete(client, $clientTr);
     modalOpen();
-  });
+  }
+
+  // Функция задержки отклика кнопки удаления записи
+
+  function dalayDeleteBtnAction() {
+    timeoutID = setTimeout(deleteBtnAction, 1000);
+  }
+
+  // Функция визуализации процесса отклика кнопки удаления записи
+
+  function deleteBtnLoading() {
+    let clientDeleteIcon = document.createElement('img');
+    clientDeleteIcon.classList.add('clients__btn-icon--onload');
+    $clientDeleteBtn.classList.add('clients__delete-btn--onload');
+    clientDeleteIcon.src = 'img/delete-btn-load.svg';
+    $clientDeleteBtn.append(clientDeleteIcon);
+  }
+
+  // Функция окончания визуализации процесса отклика кнопки удаления записи
+
+  function stopDeleteBtnLoading() {
+    let icon = $clientDeleteBtn.querySelector('.clients__btn-icon--onload');
+    icon.remove();
+    $clientDeleteBtn.classList.remove('clients__delete-btn--onload');
+  }
+
+  // Функция задержки окончания визуализации процесса отклика кнопки удаления записи
+
+  function dalayStopDeleteBtnLoading() {
+    timeoutID = setTimeout(stopDeleteBtnLoading, 1000);
+  }
 
   // Подготовка
 
@@ -521,9 +671,9 @@ function createClientTr(client) {
         $clientContactsBtn.setAttribute('data-tippy-content', `Facebook: ${contact.value}`);
         break;
       default:
-        $clientContactsImg.src = 'img/contact-tw.svg';
-        $clientContactsImg.alt = 'Twitter';
-        $clientContactsBtn.setAttribute('data-tippy-content', `Twitter: ${contact.value}`);
+        $clientContactsImg.src = 'img/contact-default.svg';
+        $clientContactsImg.alt = 'Другой контакт';
+        $clientContactsBtn.setAttribute('data-tippy-content', `${contact.value}`);
         break;
     }
 
@@ -640,9 +790,41 @@ function createClientsTable(list) {
   }
 }
 
+// Функция индикатора загрузки отрисовки таблицы
+
+function indicateLoadingTable() {
+  const $tableLoadIndicator = document.createElement('div');
+
+  $tableLoadIndicator.classList.add('clients__load-indicator');
+
+  $tBody.append($tableLoadIndicator);
+}
+
+// Функция инициализации таблицы
+
+function tableInit() {
+  createClientsTable(listData);
+
+  tooltipContactButtons();
+}
+
+// Индикация загрузки таблицы
+
+indicateLoadingTable();
+
+// Функция задержки отрисовки таблицы
+
+function dalayCreateClientsTable() {
+  timeoutID = setTimeout(tableInit, 1000);
+}
+
 // Первая отрисовка таблицы
 
-createClientsTable(listData);
+sorting(listData, dir, flag);
+
+dir = !dir;
+
+dalayCreateClientsTable();
 
 // События формы добавления или изменения записи
 
@@ -657,16 +839,35 @@ $addForm.addEventListener('submit', async (event) => {
 
   createClientsTable(await serverGetClients());
 
+  tooltipContactButtons();
+
   modalClose();
+});
+
+// События полей ввода данных в форме добавления или изменения записи
+
+$surnameInp.addEventListener('input', (e) => {
+  e.preventDefault();
+
+  checkFormData();
+});
+
+$nameInp.addEventListener('input', (e) => {
+  e.preventDefault();
+
+  checkFormData();
 });
 
 // События кнопки добавления новой записи
 
 $clientAddBtn.addEventListener('click', () => {
+  buttonLocking($clientAddBtn);
+  buttonLocking($modalSaveBtn);
   removeContacts();
   modalForAdding();
   clearInps();
   modalOpen();
+  checkContactsNumber();
 });
 
 // События кнопки добавления контакта
@@ -675,10 +876,11 @@ $modalContactsBtn.addEventListener('click', (event) => {
   event.preventDefault();
 
   $modalContactsWrap.classList.add('modal__contacts-wrap--add-contacts');
-  $modalContactsList.classList.add('modal__contacts-list--add-contacts');
 
   createContactInp('phone', '');
   customSelects();
+  tooltipDelContactButtons();
+  checkContactsNumber();
 });
 
 // Событие кнопки отмены добавления новой записи
@@ -724,11 +926,102 @@ function customSelects() {
   }
 }
 
-// Функция кастомизации тултипов
+// Функция кастомизации тултипов контактов
 
-(() => {
-  tippy('.clients__contacts-btn', {
-    theme: 'crm-theme',
-    maxWidth: 133,
+function tooltipContactButtons() {
+  let buttons = document.querySelectorAll('.clients__contacts-btn');
+
+  for (let button of buttons) {
+    const tooltip = new tippy('.clients__contacts-btn', {
+      theme: 'crm-theme',
+      maxWidth: 133,
+    });
+  }
+}
+
+// Функция кастомизации тултипов кнопок удаления контактов
+
+function tooltipDelContactButtons() {
+  let buttons = document.querySelectorAll('.modal__contacts-del-btn');
+
+  for (let button of buttons) {
+    const tooltip = new tippy('.modal__contacts-del-btn', {
+      theme: 'crm-theme',
+      maxWidth: 133,
+    });
+  }
+}
+
+// Функция сортировки записей таблицы
+
+function sorting(list, dir, flag) {
+  list = list.sort((a, b) => {
+    let sort = a[flag] < b[flag];
+
+    if (dir == false) sort = a[flag] > b[flag];
+
+    if (sort) return -1;
   });
-})();
+}
+
+// События кнопок сортировки
+
+for (let title of $tTitleSorts) {
+  title.addEventListener('click', async () => {
+    let sortList = await serverGetClients();
+
+    for (let sortClient of sortList) {
+      sortClient.fio = sortClient.surname + ' ' + sortClient.name + ' ' + sortClient.lastName;
+    }
+
+    let sortButton = title.querySelector('.clients__sort-btn');
+
+    if (sortButton.classList.contains('turned')) {
+      dir = false;
+    } else {
+      dir = true;
+    }
+
+    if (sortButton.closest('.clients__th_id')) {
+      flag = 'id';
+    } else if (sortButton.closest('.clients__th_fio')) {
+      flag = 'fio';
+    } else if (sortButton.closest('.clients__th_create-time')) {
+      flag = 'createdAt';
+    } else {
+      flag = 'updatedAt';
+    }
+
+    sorting(sortList, dir, flag);
+
+    createClientsTable(sortList);
+
+    tooltipContactButtons();
+
+    sortButton.classList.toggle('turned');
+
+    sortButton.focus();
+  });
+}
+
+// Функция блокировки кнопки
+
+function buttonLocking(button) {
+  button.disabled = true;
+}
+
+// Функция разблокировки кнопки
+
+function buttonUnlocking(button) {
+  button.disabled = false;
+}
+
+// Функция проверки данных в форме добавления или удаления записи
+
+function checkFormData() {
+  if ($surnameInp.value != '' && $nameInp.value != '') {
+    buttonUnlocking($modalSaveBtn);
+  } else {
+    buttonLocking($modalSaveBtn);
+  }
+}

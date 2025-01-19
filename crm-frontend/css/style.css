@@ -6,6 +6,7 @@
   --firm: #9873FF;
   --grey: #C8C5D1;
   --white: #FFFFFF;
+  --red: #F06A4D;
 }
 
 /* Fonts */
@@ -107,8 +108,16 @@ input:focus-visible {
   display: block;
 }
 
+.inline {
+  display: inline;
+}
+
 .none {
   display: none;
+}
+
+.turned {
+  transform: rotate(180deg);
 }
 
 @media (max-width: 576px) {
@@ -202,13 +211,6 @@ input:focus-visible {
 .clients__th {
   padding: 0;
   padding-bottom: 8px;
-  font-style: normal;
-  font-weight: 400;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--txt-grey);
-  text-align: left;
-  vertical-align: bottom;
 }
 
 .clients__th_id {
@@ -220,7 +222,6 @@ input:focus-visible {
 .clients__th_fio {
   width: 221.5px;
   padding-left: 14px;
-  padding-right: 26.5px;
 }
 
 .clients__th_create-time {
@@ -247,6 +248,65 @@ input:focus-visible {
   padding-right: 20px;
 }
 
+.clients__th-title {
+  margin: 0;
+  padding: 0;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--txt-grey);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.clients__th-title_sort {
+  cursor: pointer;
+  transition: color .3s ease-in-out;
+}
+
+.clients__th-title_sort:hover {
+  color: var(--black);
+}
+
+.clients__th-title_sort:focus-within,
+.clients__th-title_sort:active {
+  color: var(--firm);
+}
+
+.clients__sort-btn {
+  width: 12px;
+  height: 12px;
+  padding-bottom: 2px;
+  margin-left: -2px;
+  background-image: url(../img/arrow-sort-default.svg);
+  transition: background-image, transform .3s ease-in-out;
+}
+
+.clients__th-title_sort:hover .clients__sort-btn,
+.clients__th-title_sort:focus-within .clients__sort-btn,
+.clients__th-title_sort:active .clients__sort-btn {
+  background-image: url(../img/arrow-sort-active.svg);
+  outline: none;
+}
+
+.clients__th-descr {
+  display: inline-block;
+  margin: 0;
+  margin-left: -2px;
+  color: var(--firm);
+  text-align: left;
+  vertical-align: bottom;
+  opacity: .7;
+  transition: opacity .3s ease-in-out;
+}
+
+.clients__th-title_sort:hover .clients__th-descr,
+.clients__th-title_sort:focus-within .clients__th-descr,
+.clients__th-title_sort:active .clients__th-descr {
+  opacity: 1;
+}
+
 .clients__tbody {
   position: relative;
   width: 100%;
@@ -263,6 +323,18 @@ input:focus-visible {
   left: 0;
   background-color: var(--white);
   z-index: -1;
+}
+
+.clients__load-indicator {
+  position: absolute;
+  display: block;
+  top: calc(50% - 18px);
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  background-image: url(../img/table-load-indicator.svg);
+  background-size: contain;
+  animation: rotation 1s linear infinite normal;
 }
 
 .clients__tr {
@@ -330,10 +402,18 @@ input:focus-visible {
   height: 16px;
   margin-right: 7px;
   margin-bottom: 7px;
+  opacity: .7;
+  transition: opacity .3s ease-in-out;
+  outline: none;
 }
 
 .clients__contacts-btn:nth-child(5n) {
   margin-right: 0;
+}
+
+.clients__contacts-btn:hover,
+.clients__contacts-btn:focus {
+  opacity: 1;
 }
 
 .clients__counter-btn {
@@ -399,6 +479,8 @@ input:focus-visible {
   background-repeat: no-repeat;
   background-position: left center;
   box-sizing: border-box;
+  transition: all .3s ease-in-out;
+  outline: none;
 }
 
 .clients__change-btn {
@@ -410,6 +492,35 @@ input:focus-visible {
 .clients__delete-btn {
   width: 74px;
   background-image: url(../img/delete-btn.svg);
+}
+
+.clients__change-btn:hover,
+.clients__change-btn:focus {
+  color: var(--firm);
+}
+
+.clients__delete-btn:hover,
+.clients__delete-btn:focus {
+  color: var(--red);
+}
+
+.clients__change-btn--onload {
+  position: relative;
+  background-image: none;
+}
+
+.clients__delete-btn--onload {
+  position: relative;
+  background-image: none;
+}
+
+.clients__btn-icon--onload {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  animation: rotation 1s linear infinite normal;
 }
 
 .clients__btn {
@@ -445,6 +556,28 @@ input:focus-visible {
   outline: none;
 }
 
+.clients__btn:disabled {
+  color: var(--grey);
+  background-image: url(../img/client-add-dis.svg);
+  border: 1px solid var(--grey);
+}
+
+.clients__btn:disabled:hover {
+  background-color: transparent;
+}
+
+@keyframes rotation {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes turning {
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
 @media (max-width: 892px) {
   .clients__th_id {
     width: 71px;
@@ -455,7 +588,6 @@ input:focus-visible {
   .clients__th_fio {
     width: 208.5px;
     padding-left: 9px;
-    padding-right: 18.5px;
   }
 
   .clients__th_create-time {
@@ -571,6 +703,16 @@ input:focus-visible {
   margin-left: 103px;
 }
 
+.modal__id {
+  margin-left: 9px;
+  margin-bottom: 1px;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--txt-grey);
+}
+
 .modal__delete-descr {
   width: 275px;
   margin: 0 auto;
@@ -625,10 +767,6 @@ input:focus-visible {
 
 .modal__contacts-wrap--add-contacts {
   padding: 25px 30px;
-}
-
-.modal__contacts-list--add-contacts {
-  margin-bottom: 25px;
 }
 
 .modal__contacts-item {
@@ -711,6 +849,10 @@ input:focus-visible {
   transform: rotate(180deg);
 }
 
+.choices__list--dropdown .choices__item--selectable[data-select-text], .choices__list[aria-expanded] .choices__item--selectable[data-select-text] {
+  padding-right: 0;
+}
+
 .modal__contacts-inp {
   width: 267px;
   padding: 8px 12px;
@@ -742,6 +884,14 @@ input:focus-visible {
   background-repeat: no-repeat;
   border: 1px solid var(--grey);
   cursor: pointer;
+  transition: all .3s ease-in-out;
+  outline: none;
+}
+
+.modal__contacts-del-btn:hover,
+.modal__contacts-del-btn:focus {
+  background-image: url(../img/delete-contact-hov.svg);
+  border-color: var(--red);
 }
 
 .modal__contacts-btn {
@@ -755,6 +905,15 @@ input:focus-visible {
   background-image: url(../img/add-contact.svg);
   background-position: left center;
   background-repeat: no-repeat;
+  transition: all .3s ease-in-out;
+}
+
+.modal__contacts-btn:hover,
+.modal__contacts-btn:focus,
+.modal__contacts-btn:active {
+  color: var(--firm);
+  background-image: url(../img/add-contact-hov.svg);
+  outline: none;
 }
 
 .modal__btn {
@@ -767,6 +926,22 @@ input:focus-visible {
   line-height: 19px;
   color: var(--white);
   background-color: var(--firm);
+  transition: all .3s ease-in-out;
+}
+
+.modal__btn:hover,
+.modal__btn:focus {
+  background-color: #B89EFF;
+  outline: none;
+}
+
+.modal__btn:active {
+  background-color: #8052FF;
+  outline: none;
+}
+
+.modal__btn:disabled {
+  background-color: var(--grey);
 }
 
 .modal__save-btn {
@@ -777,8 +952,8 @@ input:focus-visible {
   width: 130px;
 }
 
+.modal__delete-client-btn,
 .modal__cancel-btn {
-  display: block;
   width: 100px;
   height: 17px;
   margin: 0 auto;
