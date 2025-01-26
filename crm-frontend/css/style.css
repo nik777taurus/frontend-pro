@@ -566,18 +566,6 @@ input:focus-visible {
   background-color: transparent;
 }
 
-@keyframes rotation {
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes turning {
-  100% {
-    transform: rotate(180deg);
-  }
-}
-
 @media (max-width: 892px) {
   .clients__th_id {
     width: 71px;
@@ -757,9 +745,12 @@ input:focus-visible {
   cursor: pointer;
 }
 
+.is--invalid {
+  border-bottom-color: rgba(240, 106, 77, 0.5);
+}
+
 .modal__contacts-wrap {
   margin: 0 -30px;
-  margin-bottom: 25px;
   padding: 8px 30px;
   text-align: center;
   background-color: rgba(200, 197, 209, 0.2);
@@ -916,6 +907,21 @@ input:focus-visible {
   outline: none;
 }
 
+.modal__invalid-wrap {
+  min-height: 25px;
+}
+
+.input-descr--invalid,
+.contacts-descr--invalid {
+  margin: 8px 0;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  color: var(--red);
+}
+
 .modal__btn {
   height: 44px;
   margin: 0 auto;
@@ -942,6 +948,19 @@ input:focus-visible {
 
 .modal__btn:disabled {
   background-color: var(--grey);
+}
+
+.modal__btn--onload {
+  position: relative;
+}
+
+.modal__btn-icon--onload {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  animation: rotation 1s linear infinite normal;
 }
 
 .modal__save-btn {
@@ -972,4 +991,18 @@ input:focus-visible {
   width: 29px;
   height: 29px;
   background-image: url(../img/modal-close.svg);
+}
+
+/* Animation */
+
+@keyframes rotation {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes turning {
+  100% {
+    transform: rotate(180deg);
+  }
 }

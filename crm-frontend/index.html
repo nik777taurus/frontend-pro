@@ -12,6 +12,7 @@
   <script defer src="js/choices.min.js"></script>
   <script defer src="js/popper.min.js"></script>
   <script defer src="js/tippy-bundle.umd.min.js"></script>
+  <script defer src="js/inputmask.min.js"></script>
 </head>
 
 <body>
@@ -85,25 +86,26 @@
             <label for="modal-surname-inp" class="modal__inp-placeholder">
               Фамилия<span class="star">*</span>
             </label>
-            <input type="text" id="modal-surname-inp" class="modal__inp">
+            <input type="text" id="surname" class="modal__inp modal__surname-inp">
           </div>
           <div class="modal__inp-container">
             <label for="modal-name-inp" class="modal__inp-placeholder">
               Имя<span class="star">*</span>
             </label>
-            <input type="text" id="modal-name-inp" class="modal__inp">
+            <input type="text" id="name" class="modal__inp modal__name-inp">
           </div>
           <div class="modal__inp-container">
             <label for="modal-lastname-inp" class="modal__inp-placeholder">
               Отчество
             </label>
-            <input type="text" id="modal-lastname-inp" class="modal__inp">
+            <input type="text" id="lastName" class="modal__inp modal__lastname-inp">
           </div>
         </div>
         <div class="modal__contacts-wrap">
           <ul class="modal__contacts-list list-reset"></ul>
           <button class="modal__contacts-btn btn-reset">Добавить контакт</button>
         </div>
+        <div class="modal__invalid-wrap"></div>
         <button type="submit" class="modal__btn modal__save-btn btn-reset">Сохранить</button>
       </form>
       <button class="modal__btn modal__delete-btn btn-reset">Удалить</button>
